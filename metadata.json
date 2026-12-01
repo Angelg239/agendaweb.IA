@@ -1,0 +1,6 @@
+{
+  "name": "AgendaWeb",
+  "description": "Aplicación web personal para registrar, editar, buscar, exportar e importar eventos usando localStorage en el navegador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

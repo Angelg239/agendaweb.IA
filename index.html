@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgendaWeb · Mis eventos</title>
+  <meta name="description" content="Agenda personal de eventos sin servidor que guarda tus datos en el almacenamiento local de tu navegador." />
+  <meta property="og:title" content="AgendaWeb · Mis eventos" />
+  <meta property="og:description" content="Agenda personal de eventos sin servidor que guarda tus datos en el almacenamiento local de tu navegador." />
+  <meta property="og:type" content="website" />
+
+  <!-- Tipografías de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Hoja de estilos con ruta relativa para funcionar en cualquier subcarpeta -->
+  <link rel="stylesheet" href="css/estilos.css" />
+  <!-- Script principal diferido con ruta relativa -->
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <a class="enlace-salto" href="#contenido-principal">Ir al contenido principal</a>
+
+  <!-- Barra superior -->
+  <header class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <div class="marca">
+        <svg class="marca-icono" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span class="marca-nombre">AgendaWeb</span>
+      </div>
+
+      <div class="acciones-datos" aria-label="Respaldo de eventos">
+        <button type="button" id="btn-exportar" class="boton boton-secundario">
+          Exportar JSON
+        </button>
+        <button type="button" id="btn-importar" class="boton boton-secundario">
+          Importar JSON
+        </button>
+        <input type="file" id="input-importar" accept=".json,application/json" class="oculto-visualmente" aria-label="Seleccionar archivo JSON de eventos" />
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido-principal" class="contenedor principal">
+    <!-- Aviso si localStorage contiene datos dañados -->
+    <section id="aviso-storage" class="aviso-alerta" role="alert" hidden>
+      <div class="aviso-alerta-texto">
+        <strong>Datos dañados en el navegador:</strong>
+        <span id="aviso-storage-detalle">El contenido guardado en localStorage no tiene un formato válido. No se borró nada automáticamente para proteger tu información.</span>
+      </div>
+      <button type="button" id="btn-restablecer-storage" class="boton boton-peligro">
+        Restablecer almacenamiento
+      </button>
+    </section>
+
+    <!-- Mensajes de confirmación o error (importación, guardado, borrado) -->
+    <div id="mensaje-estado" class="mensaje-estado" role="status" aria-live="polite" hidden>
+      <span id="mensaje-estado-texto"></span>
+      <button type="button" id="btn-cerrar-mensaje" class="boton-cerrar-mensaje" aria-label="Cerrar aviso">
+        ×
+      </button>
+    </div>
+
+    <div class="disposicion-tablero">
+      <!-- Columna izquierda: Formulario para crear o editar eventos -->
+      <aside class="panel-formulario" aria-labelledby="titulo-formulario">
+        <h2 id="titulo-formulario" class="panel-titulo">Nuevo evento</h2>
+
+        <form id="evento-form" class="formulario" novalidate>
+          <div class="campo">
+            <div class="campo-etiqueta-fila">
+              <label for="campo-titulo" class="etiqueta">
+                Título <span class="obligatorio" aria-hidden="true">*</span>
+              </label>
+              <span id="contador-titulo" class="contador-caracteres" aria-hidden="true">0 / 120</span>
+            </div>
+            <input
+              type="text"
+              id="campo-titulo"
+              name="titulo"
+              class="control"
+              maxlength="120"
+              required
+              autocomplete="off"
+              placeholder="Ej. Examen de Bases de Datos"
+              aria-describedby="error-titulo"
+            />
+            <p id="error-titulo" class="campo-error" aria-live="polite"></p>
+          </div>
+
+          <div class="campos-fila">
+            <div class="campo">
+              <label for="campo-fecha" class="etiqueta">
+                Fecha <span class="obligatorio" aria-hidden="true">*</span>
+              </label>
+              <input
+                type="date"
+                id="campo-fecha"
+                name="fecha"
+                class="control"
+                required
+                aria-describedby="error-fecha"
+              />
+              <p id="error-fecha" class="campo-error" aria-live="polite"></p>
+            </div>
+
+            <div class="campo">
+              <label for="campo-hora" class="etiqueta">Hora (opcional)</label>
+              <input
+                type="time"
+                id="campo-hora"
+                name="hora"
+                class="control"
+                aria-describedby="error-hora"
+              />
+              <p id="error-hora" class="campo-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="campo-categoria" class="etiqueta">
+              Categoría <span class="obligatorio" aria-hidden="true">*</span>
+            </label>
+            <select
+              id="campo-categoria"
+              name="categoria"
+              class="control"
+              required
+              aria-describedby="error-categoria"
+            >
+              <option value="">Selecciona una categoría</option>
+              <option value="Trabajo">Trabajo</option>
+              <option value="Personal">Personal</option>
+              <option value="Estudio">Estudio</option>
+              <option value="Ocio / Deporte">Ocio / Deporte</option>
+            </select>
+            <p id="error-categoria" class="campo-error" aria-live="polite"></p>
+          </div>
+
+          <div class="campo">
+            <div class="campo-etiqueta-fila">
+              <label for="campo-descripcion" class="etiqueta">Descripción (opcional)</label>
+              <span id="contador-descripcion" class="contador-caracteres" aria-hidden="true">0 / 500</span>
+            </div>
+            <textarea
+              id="campo-descripcion"
+              name="descripcion"
+              class="control control-textarea"
+              rows="3"
+              maxlength="500"
+              placeholder="Notas, ubicación o detalles del evento..."
+              aria-describedby="error-descripcion"
+            ></textarea>
+            <p id="error-descripcion" class="campo-error" aria-live="polite"></p>
+          </div>
+
+          <div class="formulario-acciones">
+            <button type="submit" id="btn-guardar" class="boton boton-primario">
+              Guardar evento
+            </button>
+            <button type="button" id="btn-cancelar-edicion" class="boton boton-secundario" hidden>
+              Cancelar edición
+            </button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Columna derecha: Tablero "Mis eventos" y buscador en vivo -->
+      <section class="panel-tablero" aria-labelledby="titulo-tablero">
+        <div class="tablero-encabezado">
+          <div>
+            <h1 id="titulo-tablero" class="tablero-titulo">Mis eventos</h1>
+            <p id="contador-eventos" class="contador-eventos" aria-live="polite">0 eventos registrados</p>
+          </div>
+        </div>
+
+        <!-- Buscador en vivo por texto y categoría -->
+        <div class="barra-busqueda" role="search" aria-label="Filtrar eventos">
+          <div class="campo busqueda-campo-texto">
+            <label for="buscar-texto" class="etiqueta">Buscar por texto</label>
+            <input
+              type="search"
+              id="buscar-texto"
+              class="control"
+              autocomplete="off"
+              placeholder="Busca en título o descripción..."
+            />
+          </div>
+
+          <div class="campo busqueda-campo-categoria">
+            <label for="filtro-categoria" class="etiqueta">Categoría</label>
+            <select id="filtro-categoria" class="control">
+              <option value="Todas">Todas las categorías</option>
+              <option value="Trabajo">Trabajo</option>
+              <option value="Personal">Personal</option>
+              <option value="Estudio">Estudio</option>
+              <option value="Ocio / Deporte">Ocio / Deporte</option>
+            </select>
+          </div>
+
+          <div class="busqueda-limpiar-contenedor">
+            <button type="button" id="btn-limpiar-filtros" class="boton boton-texto" hidden>
+              Limpiar filtros
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor de tarjetas de eventos -->
+        <div id="lista-eventos" class="lista-eventos"></div>
+
+        <!-- Estado vacío (sin eventos o sin resultados) -->
+        <div id="estado-vacio" class="estado-vacio" hidden>
+          <p id="estado-vacio-texto" class="estado-vacio-texto"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal accesible de confirmación (borrar, reemplazar al importar, restablecer storage) -->
+  <div id="modal-confirmacion" class="modal-fondo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo" aria-describedby="modal-mensaje" hidden>
+    <div class="modal-caja">
+      <h2 id="modal-titulo" class="modal-titulo">Confirmar acción</h2>
+      <p id="modal-mensaje" class="modal-mensaje"></p>
+      <div class="modal-acciones">
+        <button type="button" id="modal-btn-cancelar" class="boton boton-secundario">
+          Cancelar
+        </button>
+        <button type="button" id="modal-btn-confirmar" class="boton boton-peligro">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cambia [MI NOMBRE] por tu nombre antes de subir a tu hosting -->
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p class="pie-texto">AgendaWeb · [MI NOMBRE] · 2026 · Hecha con Google AI Studio</p>
+    </div>
+  </footer>
+</body>
+</html>
